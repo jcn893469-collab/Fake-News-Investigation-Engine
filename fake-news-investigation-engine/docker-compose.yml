@@ -7,13 +7,17 @@ services:
       - "8000:8000"
     environment:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - MONGODB_URL=mongodb://mongo:27017
+      - GEMINI_MODEL_NAME=${GEMINI_MODEL_NAME:-gemini-2.5-flash}
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
       - DEBUG=False
-    depends_on:
-      - mongo
     volumes:
       - ./backend:/app
-      - ./data/chroma_db:/app/data/chroma_db
+      - chroma_data:/app/data/chroma_db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   frontend:
     build: ./frontend
@@ -24,12 +28,5 @@ services:
     depends_on:
       - backend
 
-  mongo:
-    image: mongo:latest
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-
 volumes:
-  mongo_data:
+  chroma_data:

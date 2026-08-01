@@ -26,7 +26,11 @@ function App() {
         })
       });
       const data = await response.json();
-      setResults(data);
+      if (!response.ok) {
+        setResults({ error: data.detail || 'Failed to analyze content' });
+      } else {
+        setResults(data);
+      }
     } catch (error) {
       console.error('Error investigating:', error);
       setResults({ error: 'Failed to analyze content' });
@@ -46,7 +50,11 @@ function App() {
         body: formData
       });
       const data = await response.json();
-      setResults(data);
+      if (!response.ok) {
+        setResults({ error: data.detail || 'Failed to process file' });
+      } else {
+        setResults(data);
+      }
     } catch (error) {
       console.error('Error uploading file:', error);
       setResults({ error: 'Failed to process file' });
